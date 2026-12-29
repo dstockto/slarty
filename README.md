@@ -170,6 +170,19 @@ The `artifact-names` command can accept [-a|--artifacts] and [-f|--filter] optio
 
 ```
 
+For CI, add `--json` to `artifact-names`, `hash-application` or `should-build`. Each command prints an array in configuration order, or `[]` if no artifacts match.
+
+For example, `slarty artifact-names --filter source --json` prints the first row above as JSON.
+
+```json
+[
+  {
+    "application": "source",
+    "artifact_name": "slarty-source-15ab98133cfacf640b76d7fdf7890211110e5041.tar.gz"
+  }
+]
+```
+
 ### slarty hash-application
 
 Similarly to artifact-names, hash-application takes the same [-a|--artifacts] and [-f|--filter] options. Instead of an artifact name, it provides the hashes alone.
@@ -184,6 +197,17 @@ Similarly to artifact-names, hash-application takes the same [-a|--artifacts] an
   Models        51286ac4976b8dc1667d8f7bc033806e858cb7b7
   AMess         f2788bbe13c3240951a10d97593467a68502e2f7
  ------------- ------------------------------------------
+```
+
+Use `slarty hash-application --filter source --json` to get the hash for `source` as JSON.
+
+```json
+[
+  {
+    "application": "source",
+    "hash": "15ab98133cfacf640b76d7fdf7890211110e5041"
+  }
+]
 ```
 
 ### slarty should-build
@@ -204,9 +228,22 @@ The `should-build` command accepts the same options as most of the Slarty comman
 
 In the example above, the artifacts for the `Models` and `AMess` applications already exist in the repository, but the builds for the `source` and `Services` applications do not exist in the repository.
 
+With `slarty should-build --filter source --json`, `build_needed` is a boolean. Here it is `true` because the archive is missing.
+
+```json
+[
+  {
+    "application": "source",
+    "build_needed": true
+  }
+]
+```
+
 ### slarty do-builds
 
 The `do-builds` command, like most above also accepts the `[-a|--artifacts]` and `[-f|--filter]`. It also accepts a `--force` option. Running `do-builds` will determine the name of the artifact that should result from a build. If it exists in the repo, then it will not be executed. If it does not exist, then the `command` part of the artifacts configuration will be executed. Once the build succeeds, the archive will be created as a tar.gz of the `output_directory`, named like what you'd see in the `artifact-names` command. It then stores that archive in the repository.
+
+By default, `do-builds` attempts every required build even if one fails. Use `slarty do-builds --fail-fast` to stop after the first failed build. In either mode, if a build fails, Slarty lists the failed applications and exits with status 1.
 
 If you provide the `--force` option, then it will not check if the archive exists in the repository. It will build and store the result in the repository which means if it did exist, it will be overwritten. If the build process changed but the code did not, this would be a good way to ensure that the proper artifact archive is what is stored in the repo.
 
